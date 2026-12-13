@@ -5691,6 +5691,18 @@
     function clientToStage(clientX, clientY) {
       return clientToElementLocal(stageEl, clientX, clientY, 1920, 1080);
     }
+    const viewportEl = document.getElementById("viewport");
+    const lockViewportScrollZero = () => {
+      if (viewportEl && (viewportEl.scrollTop !== 0 || viewportEl.scrollLeft !== 0)) {
+        viewportEl.scrollTop = 0;
+        viewportEl.scrollLeft = 0;
+      }
+      if (window.scrollX !== 0 || window.scrollY !== 0) {
+        window.scrollTo(0, 0);
+      }
+    };
+    if (viewportEl) viewportEl.addEventListener("scroll", lockViewportScrollZero, { passive: true });
+    window.addEventListener("scroll", lockViewportScrollZero, { passive: true });
     stageEl.addEventListener("contextmenu", (e) => e.preventDefault());
     document.addEventListener("contextmenu", (e) => {
       if (!isRender) e.preventDefault();
