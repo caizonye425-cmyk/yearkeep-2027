@@ -24,6 +24,7 @@ html, body {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
+  touch-action: none;
   background: var(--velvet-deep);
   font-family: "YouYuan", "DengXian", "Noto Sans SC", "Microsoft YaHei", sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -33,6 +34,12 @@ html, body {
   -webkit-tap-highlight-color: transparent;
 }
 
+button, canvas, img, svg {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
 body.render-mode {
   background: var(--velvet-deep);
 }
@@ -40,6 +47,7 @@ body.render-mode {
 #viewport {
   position: fixed;
   inset: 0;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -61,28 +69,37 @@ body.render-mode {
 }
 
 .mobile-portrait-hint {
-  position: fixed;
+  position: absolute;
   left: 50%;
+  top: 26px;
   transform: translateX(-50%);
-  z-index: 10;
+  z-index: 62;
+  padding: 10px 28px;
+  border-radius: 999px;
+  background: rgba(18, 15, 12, 0.72);
+  border: 1px solid rgba(233, 180, 106, 0.28);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   font-family: "DengXian", "YouYuan", "Noto Sans SC", sans-serif;
-  font-size: 12px;
+  font-size: 30px;
   font-weight: 300;
   letter-spacing: 0.1em;
-  color: rgba(217, 201, 178, 0.42);
+  color: rgba(244, 239, 230, 0.86);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
 }
 
-body.is-portrait-mobile .mobile-portrait-hint {
+body.portrait-rotate-mode .mobile-portrait-hint.is-visible {
   opacity: 1;
   visibility: visible;
 }
 
-body.render-mode .mobile-portrait-hint {
+body.render-mode .mobile-portrait-hint,
+body.video-mode .mobile-portrait-hint {
   display: none !important;
 }
 
@@ -1813,6 +1830,17 @@ body.privacy-mode .letter-body {
   opacity: 0.88;
   color: var(--ivory);
   text-shadow: 0 0 12px rgba(246, 208, 146, 0.45);
+}
+
+body.portrait-rotate-mode #corner-demo-btn {
+  top: auto;
+  bottom: 20px;
+  right: 6px;
+  transform-origin: center center;
+  transform: rotate(90deg);
+  font-size: 11px;
+  padding: 5px 8px;
+  opacity: 0.24;
 }
 
 body.render-mode #corner-demo-btn,

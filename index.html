@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="robots" content="noindex,nofollow" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2728%27 fill=%27%238E2530%27 stroke=%27%23E9B46A%27 stroke-width=%273%27/%3E%3Ctext x=%2732%27 y=%2739%27 text-anchor=%27middle%27 font-size=%2720%27 font-family=%27Georgia,serif%27 fill=%27%23F5EFE4%27%3E27%3C/text%3E%3C/svg%3E" />
   <title>YEARKEEP 2027 · Darkroom</title>
@@ -457,8 +457,10 @@
 
       <!-- Warm-gold click ripples overlay -->
       <canvas id="cursor-canvas" width="1920" height="1080"></canvas>
+
+      <!-- Restrained landscape-aligned auto-fade toast for portrait auto-rotate mode -->
+      <div id="mobile-portrait-hint" class="mobile-portrait-hint" aria-hidden="true">已自动横屏全屏 · 横拿手机体验更佳</div>
     </div>
-    <div id="mobile-portrait-hint" class="mobile-portrait-hint" aria-hidden="true">横屏体验更沉浸 ↻ · 双指/轻点皆可互动</div>
   </div>
 
   <!-- Ultra-restrained corner demo toggle (hidden completely in ?render=1 mode) -->

@@ -5432,45 +5432,148 @@
       this.cursor.drawRipples(this.cursorCtx, ptr, true);
     }
   };
+  function parseLinear2D(tf) {
+    if (!tf || tf === "none") return [1, 0, 0, 1];
+    const m2 = tf.match(/^matrix\(([^)]+)\)$/);
+    if (m2) {
+      const v = m2[1].split(",").map(Number);
+      if (v.length >= 4 && v.slice(0, 4).every(Number.isFinite)) {
+        return [v[0], v[1], v[2], v[3]];
+      }
+    }
+    const m3 = tf.match(/^matrix3d\(([^)]+)\)$/);
+    if (m3) {
+      const v = m3[1].split(",").map(Number);
+      if (v.length === 16 && v.every(Number.isFinite)) {
+        return [v[0], v[1], v[4], v[5]];
+      }
+    }
+    return [1, 0, 0, 1];
+  }
+  function mulLinear2D(p, q) {
+    return [
+      p[0] * q[0] + p[2] * q[1],
+      p[1] * q[0] + p[3] * q[1],
+      p[0] * q[2] + p[2] * q[3],
+      p[1] * q[2] + p[3] * q[3]
+    ];
+  }
+  function getCumulativeLinear2D(el) {
+    let mat = [1, 0, 0, 1];
+    let cur = el;
+    while (cur && cur.nodeType === 1) {
+      const tf = getComputedStyle(cur).transform;
+      if (tf && tf !== "none") {
+        mat = mulLinear2D(parseLinear2D(tf), mat);
+      }
+      cur = cur.parentElement;
+    }
+    return mat;
+  }
+  function clientToElementLocal(el, clientX, clientY, fallbackW = 1, fallbackH = 1) {
+    const r = el.getBoundingClientRect();
+    const w = el.offsetWidth || el.width || fallbackW;
+    const h = el.offsetHeight || el.height || fallbackH;
+    if (!r.width || !r.height) return { x: w * 0.5, y: h * 0.5 };
+    const cx = r.left + r.width * 0.5;
+    const cy = r.top + r.height * 0.5;
+    const dx = clientX - cx;
+    const dy = clientY - cy;
+    const [a, b, c, d] = getCumulativeLinear2D(el);
+    const det = a * d - b * c;
+    if (!Number.isFinite(det) || Math.abs(det) < 1e-8) {
+      return { x: w * 0.5, y: h * 0.5 };
+    }
+    const lx = (d * dx - c * dy) / det;
+    const ly = (-b * dx + a * dy) / det;
+    return {
+      x: lx + w * 0.5,
+      y: ly + h * 0.5
+    };
+  }
+  var portraitToastTimer = null;
+  var wasPortraitRotateMode = false;
+  var currentStageScale = 1;
   function fitStageToWindow() {
     const stage = document.getElementById("stage");
+    const viewportEl = document.getElementById("viewport");
     const hint = document.getElementById("mobile-portrait-hint");
     if (!stage) return;
-    if (document.body.classList.contains("render-mode")) {
+    const isRenderOrVideo = document.body.classList.contains("render-mode") || document.body.classList.contains("video-mode");
+    if (isRenderOrVideo) {
       stage.style.transform = "scale(1)";
-      document.body.classList.remove("is-portrait-mobile");
+      currentStageScale = 1;
+      document.body.classList.remove("portrait-rotate-mode", "is-portrait-mobile");
+      if (hint) hint.classList.remove("is-visible");
+      wasPortraitRotateMode = false;
       return;
     }
     const vv = window.visualViewport;
-    const vw = vv ? vv.width : window.innerWidth;
-    const vh = vv ? vv.height : window.innerHeight;
-    const scale = Math.min(vw / 1920, vh / 1080);
-    stage.style.transform = `scale(${scale.toFixed(5)})`;
-    const isPortraitMobile = vw < vh && vw < 640;
-    document.body.classList.toggle("is-portrait-mobile", isPortraitMobile);
-    if (hint && isPortraitMobile) {
-      const stageBottom = (vh + 1080 * scale) * 0.5;
-      const hintTop = Math.min(vh - 38, stageBottom + 24);
-      hint.style.top = `${hintTop.toFixed(1)}px`;
+    const vw = vv && vv.width > 0 ? vv.width : window.innerWidth;
+    const vh = vv && vv.height > 0 ? vv.height : window.innerHeight;
+    if (viewportEl && vv && vv.width > 0 && vv.height > 0) {
+      viewportEl.style.left = `${vv.offsetLeft}px`;
+      viewportEl.style.top = `${vv.offsetTop}px`;
+      viewportEl.style.width = `${vw}px`;
+      viewportEl.style.height = `${vh}px`;
+      viewportEl.style.right = "auto";
+      viewportEl.style.bottom = "auto";
     }
+    const isLocked = document.body.classList.contains("vault-locked");
+    const isPortraitRotate = !isLocked && vh > vw && vw <= 900;
+    document.body.classList.toggle("portrait-rotate-mode", isPortraitRotate);
+    document.body.classList.remove("is-portrait-mobile");
+    if (isPortraitRotate) {
+      const availW = vh;
+      const availH = vw;
+      const scale = Math.min(availW / 1920, availH / 1080);
+      currentStageScale = scale;
+      stage.style.transform = `rotate(90deg) scale(${scale.toFixed(6)})`;
+      if (!wasPortraitRotateMode && hint) {
+        hint.classList.add("is-visible");
+        if (portraitToastTimer) window.clearTimeout(portraitToastTimer);
+        portraitToastTimer = window.setTimeout(() => {
+          hint.classList.remove("is-visible");
+          portraitToastTimer = null;
+        }, 2500);
+      }
+    } else {
+      const scale = Math.min(vw / 1920, vh / 1080);
+      currentStageScale = scale;
+      stage.style.transform = `scale(${scale.toFixed(6)})`;
+      if (portraitToastTimer) {
+        window.clearTimeout(portraitToastTimer);
+        portraitToastTimer = null;
+      }
+      if (hint) hint.classList.remove("is-visible");
+    }
+    wasPortraitRotateMode = isPortraitRotate;
   }
   async function init() {
     createFilmGrain();
     const params = new URLSearchParams(window.location.search);
     const isRender = params.get("render") === "1";
+    const isVideo = params.get("video") === "1";
     const isPrivacy = params.get("privacy") === "1";
     const pace = params.get("pace") === "slow" ? "slow" : "default";
     if (isRender) {
       document.body.classList.add("render-mode");
+    }
+    if (isVideo) {
+      document.body.classList.add("video-mode");
     }
     if (isPrivacy) {
       document.body.classList.add("privacy-mode");
     }
     fitStageToWindow();
     window.addEventListener("resize", fitStageToWindow);
-    window.addEventListener("orientationchange", () => window.setTimeout(fitStageToWindow, 80));
+    window.addEventListener("orientationchange", () => {
+      window.setTimeout(fitStageToWindow, 80);
+      window.setTimeout(fitStageToWindow, 280);
+    });
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", fitStageToWindow);
+      window.visualViewport.addEventListener("scroll", fitStageToWindow);
     }
     const cfg = window.YEARKEEP_CONFIG || {};
     const daysTogether = computeTogetherDays(cfg.startDate, cfg.lockDate);
@@ -5550,6 +5653,7 @@
       receiptSway: 0,
       draggingReceipt: false,
       receiptDragStartY: 0,
+      receiptDragStartClientX: 0,
       receiptDragStartClientY: 0,
       receiptDragStartPull: 0.36,
       receiptDragMoved: false,
@@ -5585,14 +5689,12 @@
       demoTimers: []
     };
     function clientToStage(clientX, clientY) {
-      const rect = stageEl.getBoundingClientRect();
-      if (!rect.width || !rect.height) return { x: 960, y: 540 };
-      return {
-        x: (clientX - rect.left) / rect.width * 1920,
-        y: (clientY - rect.top) / rect.height * 1080
-      };
+      return clientToElementLocal(stageEl, clientX, clientY, 1920, 1080);
     }
     stageEl.addEventListener("contextmenu", (e) => e.preventDefault());
+    document.addEventListener("contextmenu", (e) => {
+      if (!isRender) e.preventDefault();
+    });
     document.addEventListener(
       "touchmove",
       (e) => {
@@ -5669,6 +5771,7 @@
       const p = clientToStage(e.clientX, e.clientY);
       state.draggingReceipt = true;
       state.receiptDragStartY = p.y;
+      state.receiptDragStartClientX = e.clientX;
       state.receiptDragStartClientY = e.clientY;
       state.receiptDragStartPull = state.receiptPullTarget;
       state.receiptDragMoved = false;
@@ -5681,9 +5784,9 @@
       if (!state.draggingReceipt) return;
       const p = clientToStage(e.clientX, e.clientY);
       const dy = p.y - state.receiptDragStartY;
-      const clientDy = Math.abs(e.clientY - state.receiptDragStartClientY);
+      const clientDist = Math.hypot(e.clientX - state.receiptDragStartClientX, e.clientY - state.receiptDragStartClientY);
       const moveThresh = e.pointerType === "touch" ? 8 : 5;
-      if (clientDy > moveThresh) state.receiptDragMoved = true;
+      if (clientDist > moveThresh) state.receiptDragMoved = true;
       state.receiptPullTarget = clamp(state.receiptDragStartPull + dy / 520, 0.34, 1);
       if (Math.abs(dy) > 12) theater.audio.playReceiptFeed();
     });
@@ -5746,34 +5849,12 @@
     theater.scratchCardsState.forEach((sc) => {
       const canvas = sc.canvas;
       const getLocalPt = (e) => {
-        const r = canvas.getBoundingClientRect();
-        if (!r.width || !r.height) return { x: canvas.width * 0.5, y: canvas.height * 0.5 };
-        const stageRect = stageEl.getBoundingClientRect();
-        const stageScale = stageRect.width > 0 ? stageRect.width / 1920 : 1;
-        const visW = (canvas.offsetWidth || canvas.width) * stageScale;
-        const visH = (canvas.offsetHeight || canvas.height) * stageScale;
-        const cx = r.left + r.width * 0.5;
-        const cy = r.top + r.height * 0.5;
-        const dx = e.clientX - cx;
-        const dy = e.clientY - cy;
-        let angle = 0;
-        const tf = getComputedStyle(sc.cardEl).transform;
-        if (tf && tf !== "none") {
-          const m = tf.match(/matrix\(([^)]+)\)/);
-          if (m) {
-            const vals = m[1].split(",").map(Number);
-            if (vals.length >= 2 && Number.isFinite(vals[0]) && Number.isFinite(vals[1])) {
-              angle = Math.atan2(vals[1], vals[0]);
-            }
-          }
-        }
-        const cos = Math.cos(-angle);
-        const sin = Math.sin(-angle);
-        const ux = dx * cos - dy * sin;
-        const uy = dx * sin + dy * cos;
+        const loc = clientToElementLocal(canvas, e.clientX, e.clientY, canvas.width, canvas.height);
+        const cssW = canvas.offsetWidth || canvas.width;
+        const cssH = canvas.offsetHeight || canvas.height;
         return {
-          x: (ux / (visW || r.width) + 0.5) * canvas.width,
-          y: (uy / (visH || r.height) + 0.5) * canvas.height
+          x: loc.x / cssW * canvas.width,
+          y: loc.y / cssH * canvas.height
         };
       };
       const scratchTo = (pt, clientX, clientY, isTouch = false) => {
@@ -6014,7 +6095,7 @@
       if (state.act === "film" && state.draggingFilm) {
         const dx = state.dragStartX - p.x;
         const clientDist = Math.hypot(e.clientX - state.dragStartClientX, e.clientY - state.dragStartClientY);
-        const moveThresh = e.pointerType === "touch" ? 8 : 6;
+        const moveThresh = e.pointerType === "touch" ? 10 : 6;
         if (clientDist > moveThresh) state.dragMoved = true;
         state.unrollTarget = clamp(state.dragStartUnroll + dx / (TOTAL_STRIP_LEN * 0.85), 0.14, 1);
         stageEl.style.cursor = "grabbing";
@@ -6214,6 +6295,8 @@
       inTransition: Boolean(state.transition),
       daysTogether,
       privacyMode: isPrivacy,
+      portraitRotateMode: document.body.classList.contains("portrait-rotate-mode"),
+      stageScale: Number(currentStageScale.toFixed(6)),
       pace,
       unrollFrac: state.unrollFrac,
       lightboxIdx: state.lightboxIdx,
