@@ -5491,21 +5491,27 @@
       y: ly + h * 0.5
     };
   }
-  var portraitToastTimer = null;
-  var wasPortraitRotateMode = false;
+  var desktopTipDismissed = false;
   var currentStageScale = 1;
+  function updateDesktopTipVisibility(vw, vh) {
+    const tip = document.getElementById("desktop-tip-banner");
+    if (!tip) return;
+    const isRenderOrVideo = document.body.classList.contains("render-mode") || document.body.classList.contains("video-mode");
+    const isLocked = document.body.classList.contains("vault-locked");
+    const isNarrowOrPortrait = vw < 768 || vh > vw;
+    const shouldShow = !isRenderOrVideo && !isLocked && !desktopTipDismissed && isNarrowOrPortrait;
+    tip.classList.toggle("is-visible", shouldShow);
+    tip.setAttribute("aria-hidden", shouldShow ? "false" : "true");
+  }
   function fitStageToWindow() {
     const stage = document.getElementById("stage");
     const viewportEl = document.getElementById("viewport");
-    const hint = document.getElementById("mobile-portrait-hint");
     if (!stage) return;
     const isRenderOrVideo = document.body.classList.contains("render-mode") || document.body.classList.contains("video-mode");
     if (isRenderOrVideo) {
       stage.style.transform = "scale(1)";
       currentStageScale = 1;
-      document.body.classList.remove("portrait-rotate-mode", "is-portrait-mobile");
-      if (hint) hint.classList.remove("is-visible");
-      wasPortraitRotateMode = false;
+      updateDesktopTipVisibility(1920, 1080);
       return;
     }
     const vv = window.visualViewport;
@@ -5519,35 +5525,10 @@
       viewportEl.style.right = "auto";
       viewportEl.style.bottom = "auto";
     }
-    const isLocked = document.body.classList.contains("vault-locked");
-    const isPortraitRotate = !isLocked && vh > vw && vw <= 900;
-    document.body.classList.toggle("portrait-rotate-mode", isPortraitRotate);
-    document.body.classList.remove("is-portrait-mobile");
-    if (isPortraitRotate) {
-      const availW = vh;
-      const availH = vw;
-      const scale = Math.min(availW / 1920, availH / 1080);
-      currentStageScale = scale;
-      stage.style.transform = `rotate(90deg) scale(${scale.toFixed(6)})`;
-      if (!wasPortraitRotateMode && hint) {
-        hint.classList.add("is-visible");
-        if (portraitToastTimer) window.clearTimeout(portraitToastTimer);
-        portraitToastTimer = window.setTimeout(() => {
-          hint.classList.remove("is-visible");
-          portraitToastTimer = null;
-        }, 2500);
-      }
-    } else {
-      const scale = Math.min(vw / 1920, vh / 1080);
-      currentStageScale = scale;
-      stage.style.transform = `scale(${scale.toFixed(6)})`;
-      if (portraitToastTimer) {
-        window.clearTimeout(portraitToastTimer);
-        portraitToastTimer = null;
-      }
-      if (hint) hint.classList.remove("is-visible");
-    }
-    wasPortraitRotateMode = isPortraitRotate;
+    const scale = Math.min(vw / 1920, vh / 1080);
+    currentStageScale = scale;
+    stage.style.transform = `scale(${scale.toFixed(6)})`;
+    updateDesktopTipVisibility(vw, vh);
   }
   async function init() {
     createFilmGrain();
@@ -5566,6 +5547,18 @@
       document.body.classList.add("privacy-mode");
     }
     fitStageToWindow();
+    const desktopTipCloseBtn = document.getElementById("desktop-tip-close");
+    if (desktopTipCloseBtn) {
+      desktopTipCloseBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        desktopTipDismissed = true;
+        const tip = document.getElementById("desktop-tip-banner");
+        if (tip) {
+          tip.classList.remove("is-visible");
+          tip.setAttribute("aria-hidden", "true");
+        }
+      });
+    }
     window.addEventListener("resize", fitStageToWindow);
     window.addEventListener("orientationchange", () => {
       window.setTimeout(fitStageToWindow, 80);
@@ -5689,7 +5682,12 @@
       demoTimers: []
     };
     function clientToStage(clientX, clientY) {
-      return clientToElementLocal(stageEl, clientX, clientY, 1920, 1080);
+      const r = stageEl.getBoundingClientRect();
+      if (!r.width || !r.height) return { x: 960, y: 540 };
+      return {
+        x: (clientX - r.left) / r.width * 1920,
+        y: (clientY - r.top) / r.height * 1080
+      };
     }
     const viewportEl = document.getElementById("viewport");
     const lockViewportScrollZero = () => {
@@ -6307,7 +6305,8 @@
       inTransition: Boolean(state.transition),
       daysTogether,
       privacyMode: isPrivacy,
-      portraitRotateMode: document.body.classList.contains("portrait-rotate-mode"),
+      desktopTipVisible: Boolean(document.getElementById("desktop-tip-banner")?.classList.contains("is-visible")),
+      stageTransform: stageEl.style.transform || "",
       stageScale: Number(currentStageScale.toFixed(6)),
       pace,
       unrollFrac: state.unrollFrac,

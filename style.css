@@ -70,38 +70,88 @@ body.render-mode {
   -webkit-touch-callout: none;
 }
 
-.mobile-portrait-hint {
-  position: absolute;
+/* Gentle dismissible desktop recommendation bar (shown only on narrow/portrait viewports) */
+.desktop-tip-banner {
+  position: fixed;
   left: 50%;
-  top: 26px;
-  transform: translateX(-50%);
-  z-index: 62;
-  padding: 10px 28px;
+  bottom: max(24px, env(safe-area-inset-bottom, 24px));
+  transform: translateX(-50%) translateY(12px);
+  z-index: 1050;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+  min-height: 44px;
+  padding: 6px 6px 6px 16px;
   border-radius: 999px;
-  background: rgba(18, 15, 12, 0.72);
-  border: 1px solid rgba(233, 180, 106, 0.28);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  font-family: "DengXian", "YouYuan", "Noto Sans SC", sans-serif;
-  font-size: 30px;
-  font-weight: 300;
-  letter-spacing: 0.1em;
-  color: rgba(244, 239, 230, 0.86);
-  white-space: nowrap;
-  pointer-events: none;
+  background: rgba(18, 15, 12, 0.92);
+  border: 1px solid rgba(233, 180, 106, 0.36);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.62), 0 0 24px rgba(233, 180, 106, 0.10);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--ivory);
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.6s ease, visibility 0.6s ease;
+  pointer-events: none;
+  transition: opacity 0.32s ease, transform 0.32s ease, visibility 0.32s ease;
 }
 
-body.portrait-rotate-mode .mobile-portrait-hint.is-visible {
+.desktop-tip-banner.is-visible {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
 }
 
-body.render-mode .mobile-portrait-hint,
-body.video-mode .mobile-portrait-hint {
+.desktop-tip-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--warm-amber);
+  box-shadow: 0 0 8px rgba(233, 180, 106, 0.72);
+}
+
+.desktop-tip-text {
+  font-family: "DengXian", "YouYuan", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+  color: rgba(244, 239, 230, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.desktop-tip-close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -6px -4px -6px 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--warm-gold);
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.desktop-tip-close:hover,
+.desktop-tip-close:active {
+  background: rgba(233, 180, 106, 0.16);
+  color: var(--ivory);
+}
+
+body.render-mode .desktop-tip-banner,
+body.video-mode .desktop-tip-banner,
+body.vault-locked .desktop-tip-banner {
   display: none !important;
 }
 
@@ -1832,17 +1882,6 @@ body.privacy-mode .letter-body {
   opacity: 0.88;
   color: var(--ivory);
   text-shadow: 0 0 12px rgba(246, 208, 146, 0.45);
-}
-
-body.portrait-rotate-mode #corner-demo-btn {
-  top: auto;
-  bottom: 20px;
-  right: 6px;
-  transform-origin: center center;
-  transform: rotate(90deg);
-  font-size: 11px;
-  padding: 5px 8px;
-  opacity: 0.24;
 }
 
 body.render-mode #corner-demo-btn,

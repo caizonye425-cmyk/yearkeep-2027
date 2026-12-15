@@ -10,7 +10,8 @@
 
   <style id="darkroom-lock-style">
     body.vault-locked #viewport,
-    body.vault-locked #corner-demo-btn {
+    body.vault-locked #corner-demo-btn,
+    body.vault-locked #desktop-tip-banner {
       visibility: hidden;
       opacity: 0;
       pointer-events: none;
@@ -457,14 +458,18 @@
 
       <!-- Warm-gold click ripples overlay -->
       <canvas id="cursor-canvas" width="1920" height="1080"></canvas>
-
-      <!-- Restrained landscape-aligned auto-fade toast for portrait auto-rotate mode -->
-      <div id="mobile-portrait-hint" class="mobile-portrait-hint" aria-hidden="true">已自动横屏全屏 · 横拿手机体验更佳</div>
     </div>
   </div>
 
   <!-- Ultra-restrained corner demo toggle (hidden completely in ?render=1 mode) -->
   <button id="corner-demo-btn" type="button" aria-label="自动导览五幕演示">▶ 演示</button>
+
+  <!-- Gentle dismissible desktop recommendation bar for narrow/portrait mobile viewports -->
+  <div id="desktop-tip-banner" class="desktop-tip-banner" role="status" aria-live="polite" aria-hidden="true">
+    <span class="desktop-tip-dot" aria-hidden="true"></span>
+    <span class="desktop-tip-text">建议用电脑浏览器打开，全屏互动体验更佳</span>
+    <button id="desktop-tip-close" class="desktop-tip-close" type="button" aria-label="关闭提示">×</button>
+  </div>
 
   <!-- Zero-knowledge AES-256-GCM client decryptor (no plaintext photos, letters, or copyrighted audio on server) -->
   <script>
