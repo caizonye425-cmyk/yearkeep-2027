@@ -1,482 +1,161 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="robots" content="noindex,nofollow" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2728%27 fill=%27%238E2530%27 stroke=%27%23E9B46A%27 stroke-width=%273%27/%3E%3Ctext x=%2732%27 y=%2739%27 text-anchor=%27middle%27 font-size=%2720%27 font-family=%27Georgia,serif%27 fill=%27%23F5EFE4%27%3E27%3C/text%3E%3C/svg%3E" />
-  <title>YEARKEEP 2027 · Darkroom</title>
-  <link rel="stylesheet" href="./style.css" />
-
-  <style id="darkroom-lock-style">
-    body.vault-locked #viewport,
-    body.vault-locked #corner-demo-btn,
-    body.vault-locked #desktop-tip-banner {
-      visibility: hidden;
-      opacity: 0;
-      pointer-events: none;
-    }
-    #darkroom-lock-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 2000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 28px;
-      background: radial-gradient(ellipse 115% 85% at 50% 42%, #1B1510 0%, #0E0D0C 64%, #090807 100%);
-      color: #F4EFE6;
-      transition: opacity 0.52s ease, visibility 0.52s ease;
-    }
-    #darkroom-lock-overlay.is-hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-    .lock-card {
-      position: relative;
-      width: min(440px, 100%);
-      padding: 40px 32px 34px;
-      border-radius: 14px;
-      background: linear-gradient(165deg, rgba(28, 22, 18, 0.92) 0%, rgba(17, 14, 12, 0.96) 100%);
-      border: 1px solid rgba(233, 180, 106, 0.28);
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.78), 0 0 60px rgba(246, 208, 146, 0.08);
-      text-align: center;
-    }
-    .lock-seal {
-      width: 62px;
-      height: 62px;
-      margin: 0 auto 20px;
-      border-radius: 52% 48% 55% 45% / 47% 54% 46% 53%;
-      background: radial-gradient(circle at 34% 28%, #BC444E 0%, #8E2530 46%, #5D161E 100%);
-      border: 1px solid rgba(248, 214, 190, 0.34);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.52), 0 0 28px rgba(188, 68, 78, 0.24);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: "Georgia", "Consolas", serif;
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: rgba(248, 224, 204, 0.92);
-    }
-    .lock-eyebrow {
-      font-family: "Consolas", "DengXian", monospace;
-      font-size: 11px;
-      letter-spacing: 0.22em;
-      color: rgba(233, 180, 106, 0.72);
-      text-transform: uppercase;
-      margin-bottom: 12px;
-    }
-    .lock-title {
-      font-family: "YouYuan", "DengXian", "Noto Sans SC", sans-serif;
-      font-size: 23px;
-      font-weight: 400;
-      letter-spacing: 0.08em;
-      color: #F4EFE6;
-      line-height: 1.45;
-    }
-    .lock-sub {
-      margin-top: 10px;
-      font-size: 15px;
-      font-weight: 300;
-      letter-spacing: 0.08em;
-      color: #D9C9B2;
-      line-height: 1.65;
-    }
-    .lock-rule {
-      width: 64px;
-      height: 1px;
-      margin: 22px auto 18px;
-      background: linear-gradient(90deg, transparent, rgba(233, 180, 106, 0.45), transparent);
-    }
-    .lock-foot {
-      font-size: 12px;
-      font-weight: 300;
-      letter-spacing: 0.08em;
-      color: rgba(185, 166, 142, 0.62);
-      line-height: 1.6;
-    }
-    .lock-spinner {
-      display: none;
-      width: 18px;
-      height: 18px;
-      margin: 16px auto 0;
-      border-radius: 50%;
-      border: 1.6px solid rgba(246, 208, 146, 0.22);
-      border-top-color: #F6D092;
-      animation: lockSpin 0.9s linear infinite;
-    }
-    #darkroom-lock-overlay.is-loading .lock-spinner {
-      display: block;
-    }
-    @keyframes lockSpin {
-      to { transform: rotate(360deg); }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2728%27 fill=%27%23923946%27 stroke=%27%23f5e4d4%27 stroke-width=%273%27/%3E%3Ctext x=%2732%27 y=%2739%27 text-anchor=%27middle%27 font-size=%2720%27 font-family=%27Georgia,serif%27 fill=%27%23fff8ee%27%3E27%3C/text%3E%3C/svg%3E">
+<title>YEARKEEP 2027 · Private Keepsake</title>
+<style id="linen-lock-style">
+  * { box-sizing: border-box; }
+  body.vault-locked {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      repeating-linear-gradient(0deg, rgba(162, 114, 110, 0.04) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(90deg, rgba(162, 114, 110, 0.04) 0 1px, transparent 1px 4px),
+      radial-gradient(ellipse 110% 85% at 50% 35%, #f5ece4 0%, #e7d4ce 58%, #d7beb8 100%);
+    color: #52342b;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", serif;
+    overflow: hidden;
+  }
+  body.vault-locked > :not(#linen-lock-overlay) {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+  #linen-lock-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background:
+      repeating-linear-gradient(0deg, rgba(162, 114, 110, 0.045) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(90deg, rgba(162, 114, 110, 0.045) 0 1px, transparent 1px 4px),
+      radial-gradient(ellipse 110% 85% at 50% 35%, #f5ece4 0%, #e7d4ce 58%, #d7beb8 100%);
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+  }
+  #linen-lock-overlay.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .linen-card {
+    position: relative;
+    width: min(440px, 100%);
+    padding: 44px 34px 36px;
+    border-radius: 14px;
+    background:
+      repeating-linear-gradient(0deg, rgba(155, 110, 102, 0.03) 0 1px, transparent 1px 3px),
+      linear-gradient(165deg, #fffaf4 0%, #f7ede4 62%, #f1dfd9 100%);
+    border: 1px solid rgba(168, 112, 112, 0.28);
+    outline: 1.5px dashed rgba(182, 126, 124, 0.42);
+    outline-offset: -10px;
+    box-shadow:
+      0 20px 46px rgba(92, 52, 46, 0.16),
+      0 4px 12px rgba(92, 52, 46, 0.09),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    text-align: center;
+  }
+  .linen-ribbon {
+    width: 84px;
+    height: 10px;
+    margin: -44px auto 24px;
+    border-radius: 0 0 8px 8px;
+    background: linear-gradient(90deg, #b86c74, #d6939a 50%, #b86c74);
+    box-shadow: 0 3px 8px rgba(132, 62, 70, 0.24);
+  }
+  .linen-seal {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 20px;
+    border-radius: 52% 48% 54% 46% / 47% 53% 47% 53%;
+    background: radial-gradient(circle at 34% 28%, #c45d68 0%, #9b3b47 52%, #6d232d 100%);
+    border: 1.5px solid rgba(255, 232, 224, 0.45);
+    box-shadow:
+      0 8px 20px rgba(108, 36, 46, 0.28),
+      inset 0 2px 5px rgba(255, 224, 214, 0.32),
+      inset 0 -3px 6px rgba(68, 16, 22, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #fff3eb;
+    text-shadow: 0 1px 2px rgba(68, 16, 22, 0.45);
+  }
+  .linen-eyebrow {
+    font-family: Georgia, serif;
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    color: #9e686b;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .linen-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: #52342b;
+    line-height: 1.45;
+  }
+  .linen-sub {
+    margin: 10px 0 0;
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    color: #7d5852;
+    line-height: 1.65;
+  }
+  .linen-rule {
+    width: 72px;
+    height: 1px;
+    margin: 22px auto 18px;
+    background: linear-gradient(90deg, transparent, rgba(168, 112, 112, 0.45), transparent);
+  }
+  .linen-foot {
+    margin: 0;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: #98736c;
+    line-height: 1.6;
+  }
+  .linen-spinner {
+    display: none;
+    width: 20px;
+    height: 20px;
+    margin: 16px auto 0;
+    border-radius: 50%;
+    border: 2px solid rgba(162, 82, 92, 0.2);
+    border-top-color: #9b3b47;
+    animation: linenSpin 0.85s linear infinite;
+  }
+  #linen-lock-overlay.is-loading .linen-spinner {
+    display: block;
+  }
+  @keyframes linenSpin {
+    to { transform: rotate(360deg); }
+  }
+</style>
 </head>
 <body class="vault-locked">
-  <div id="darkroom-lock-overlay" role="dialog" aria-modal="true" aria-label="私密暗房锁屏">
-    <div class="lock-card">
-      <div class="lock-seal">2027</div>
-      <div class="lock-eyebrow">YEARKEEP · PRIVATE DARKROOM</div>
-      <h1 id="lock-title" class="lock-title">这是一封私密跨年信</h1>
-      <p id="lock-sub" class="lock-sub">请通过专属链接打开</p>
-      <div class="lock-spinner" aria-hidden="true"></div>
-      <div class="lock-rule"></div>
-      <p id="lock-foot" class="lock-foot">零知识本地解密 · 私人照片与信件仅在你手中显影</p>
+  <div id="linen-lock-overlay" role="dialog" aria-modal="true" aria-label="私密手作纪念册锁屏">
+    <div class="linen-card">
+      <div class="linen-ribbon" aria-hidden="true"></div>
+      <div class="linen-seal">2027</div>
+      <div class="linen-eyebrow">YEARKEEP · LINEN KEEPSAKE</div>
+      <h1 id="lock-title" class="linen-title">这是一本私密手作纪念册</h1>
+      <p id="lock-sub" class="linen-sub">请通过专属链接打开</p>
+      <div class="linen-spinner" aria-hidden="true"></div>
+      <div class="linen-rule"></div>
+      <p id="lock-foot" class="linen-foot">零知识本地解密 · 私人照片、声音与信件仅在你手中显影</p>
     </div>
   </div>
-  <div id="viewport">
-    <div id="stage">
-      <!-- Deep charcoal darkroom backdrop + warm tungsten desk-lamp pools + floating golden dust -->
-      <canvas id="atmosphere-canvas" width="1920" height="1080"></canvas>
-      <!-- Subtle organic 35mm fine darkroom film grain -->
-      <div id="film-grain"></div>
-
-      <!-- Global SVG filter definitions: 9fps 2s-boil for Heytea chalk-ivory figures + fine pencil text -->
-      <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
-        <defs>
-          <filter id="boil-0" x="-18%" y="-18%" width="136%" height="136%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="2" seed="3" result="noise" />
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.0" xChannelSelector="R" yChannelSelector="G" result="disp" />
-            <feDropShadow dx="0" dy="0" stdDeviation="1.35" flood-color="#F6D092" flood-opacity="0.22" />
-          </filter>
-          <filter id="boil-1" x="-18%" y="-18%" width="136%" height="136%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="2" seed="17" result="noise" />
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.0" xChannelSelector="R" yChannelSelector="G" result="disp" />
-            <feDropShadow dx="0" dy="0" stdDeviation="1.35" flood-color="#F6D092" flood-opacity="0.22" />
-          </filter>
-          <filter id="boil-2" x="-18%" y="-18%" width="136%" height="136%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="2" seed="41" result="noise" />
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.0" xChannelSelector="R" yChannelSelector="G" result="disp" />
-            <feDropShadow dx="0" dy="0" stdDeviation="1.35" flood-color="#F6D092" flood-opacity="0.22" />
-          </filter>
-          <filter id="pencil-text" x="-5%" y="-10%" width="110%" height="120%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="2" seed="9" result="pnoise" />
-            <feDisplacementMap in="SourceGraphic" in2="pnoise" scale="1.2" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-        </defs>
-      </svg>
-
-      <!-- Grounded darkroom contact shadows for Act 4 cakes -->
-      <div id="shadow-layer">
-        <div id="sh-cake-a" class="shadow-ambient"></div>
-        <div id="sh-cake-c" class="shadow-contact"></div>
-      </div>
-
-      <!-- Act 4 backlit single 35mm film slide (05A HK couple) behind cake -->
-      <canvas id="back-film-canvas" width="1920" height="1080"></canvas>
-
-      <!-- Act 4 swappable real studio cakes (dark-refined RGBA PNGs) + preloaded photos container -->
-      <div id="props-layer">
-        <div id="cake-props-mount"></div>
-        <div id="photo-preload-mount" aria-hidden="true"></div>
-      </div>
-
-      <!-- Act 1: 6-Frame 35mm Retro Film Canister & Unrolling Celluloid Film Strip Canvas -->
-      <canvas id="film-canvas" width="1920" height="1080"></canvas>
-
-      <!-- Interactive Scenes DOM Layer (Act 2 Receipt / Act 3 Scratch Cards / Act 5 Envelope & Letter) -->
-      <div id="scenes-dom-layer">
-        <!-- ACT 2: 2026 Annual Thermal Memory Receipt -->
-        <section id="scene-receipt" class="dom-scene" aria-label="2026 年度小票">
-          <div class="receipt-machine-slot">
-            <div class="receipt-slot-glow"></div>
-          </div>
-          <div class="receipt-clip-window">
-            <div id="receipt-paper" class="receipt-paper">
-              <div class="receipt-edge-top"></div>
-              <div class="receipt-inner">
-                <div class="receipt-header">
-                  <div id="rcpt-store" class="rcpt-store"></div>
-                  <div id="rcpt-serial" class="rcpt-serial"></div>
-                </div>
-                <div class="rcpt-divider"></div>
-                <div id="rcpt-items" class="rcpt-items"></div>
-                <div class="rcpt-divider"></div>
-                <div class="rcpt-total-row">
-                  <span id="rcpt-total-label" class="rcpt-total-label"></span>
-                  <span id="rcpt-total-value" class="rcpt-total-value"></span>
-                </div>
-                <div class="rcpt-barcode-wrap">
-                  <div class="rcpt-barcode" aria-hidden="true"></div>
-                  <div id="rcpt-barcode-text" class="rcpt-barcode-text"></div>
-                </div>
-                <div id="receipt-stamp-zone" class="rcpt-stamp-zone" role="button" tabindex="0" aria-label="点此盖上 2027 印章">
-                  <span class="rcpt-stamp-hint">点此盖章</span>
-                  <div id="receipt-ink-stamp" class="rcpt-ink-stamp">
-                    <div id="rcpt-stamp-title" class="rcpt-stamp-title">2027 生效</div>
-                    <div id="rcpt-stamp-sub" class="rcpt-stamp-sub">第 1125 天</div>
-                  </div>
-                </div>
-              </div>
-              <div class="receipt-edge-bottom"></div>
-            </div>
-          </div>
-          <div id="receipt-pull-cue" class="scene-soft-cue">↓ 向下拉出或点击展开小票</div>
-        </section>
-
-        <!-- ACT 3: 2027 Gift Scratch Cards (3 real scratchable cards) -->
-        <section id="scene-scratch" class="dom-scene" aria-label="2027 礼物刮刮卡">
-          <div id="scratch-gallery" class="scratch-gallery"></div>
-          <div id="scratch-hint" class="scene-soft-cue">按住暖金涂层来回刮开 · 双击可快速揭晓</div>
-        </section>
-
-        <!-- ACT 5: Wax-Sealed Cotton Envelope & Opened Hong Kong Cotton Letter -->
-        <section id="scene-letter" class="dom-scene" aria-label="终章火漆信">
-          <!-- Sealed thick cotton envelope -->
-          <div id="envelope-wrap" class="envelope-wrap">
-            <div class="envelope-body">
-              <div class="envelope-flap-back"></div>
-              <div id="envelope-flap" class="envelope-flap"></div>
-              <div class="envelope-pocket-left"></div>
-              <div class="envelope-pocket-right"></div>
-              <div class="envelope-pocket-bottom"></div>
-              <div class="envelope-address">
-                <div id="env-to" class="env-to"></div>
-                <div id="env-from" class="env-from"></div>
-              </div>
-              <!-- Slice seam dotted guide -->
-              <div id="wax-slice-track" class="wax-slice-track" title="沿虚线划开火漆或点击拆信">
-                <span class="wax-slice-line"></span>
-              </div>
-              <!-- Dimensional Burgundy Wax Seal -->
-              <button id="wax-seal-btn" class="wax-seal-btn" type="button" aria-label="划开或点击酒红火漆拆信">
-                <span class="wax-half wax-half-left"></span>
-                <span class="wax-half wax-half-right"></span>
-                <span class="wax-core">
-                  <span class="wax-emboss-ring"></span>
-                  <span class="wax-emboss-text">2027</span>
-                </span>
-              </button>
-            </div>
-            <div id="envelope-cue" class="scene-soft-cue">沿虚线划开酒红火漆 · 或轻点火漆拆信</div>
-          </div>
-
-          <!-- Opened Warm Cotton Letter Sheet -->
-          <article id="cotton-letter" class="cotton-letter" aria-label="终章信笺">
-            <div class="letter-lamp-vignette"></div>
-            <header class="letter-head">
-              <h1 id="letter-title" class="letter-title"></h1>
-              <div class="letter-rule"></div>
-            </header>
-            <div id="letter-body" class="letter-body"></div>
-            <footer class="letter-footer">
-              <div class="letter-sit-space" aria-hidden="true"></div>
-              <div class="letter-sign-col">
-                <div id="letter-signature" class="letter-signature"></div>
-                <div id="letter-stamp" class="letter-stamp">
-                  <span id="letter-stamp-text">在一起 · 第 1125 天</span>
-                </div>
-              </div>
-            </footer>
-          </article>
-        </section>
-      </div>
-
-      <!-- 28-segment Verlet glowing burgundy string + 2027 hand-drawn pennants + relay tug ropes -->
-      <canvas id="string-canvas" width="1920" height="1080"></canvas>
-
-      <!-- Chalk-ivory monoline Heytea characters (#F4EFE6 stroke, #141210 fill, 9fps boil) + crisp hand-ink layer -->
-      <svg id="characters-svg" viewBox="0 0 1920 1080" width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
-        <g id="characters-layer"></g>
-        <g id="inkart-layer"></g>
-      </svg>
-
-      <!-- Forking warm-gold sparkler + wish progress ring + smoke wisps + scratch foil flakes -->
-      <canvas id="sparkler-canvas" width="1920" height="1080"></canvas>
-
-      <!-- Act 1 3D Lightbox & Flip-to-Back Whisper Card Overlay -->
-      <div id="photo-lightbox" class="photo-lightbox" aria-hidden="true">
-        <div id="photo-lightbox-backdrop" class="photo-lightbox-backdrop"></div>
-        <div class="photo-card-stage">
-          <div id="photo-card-3d" class="photo-card-3d" role="button" tabindex="0" aria-label="点击翻面查看照片背面悄悄话">
-            <!-- Front: Illuminated 35mm darkroom slide mount -->
-            <div class="photo-card-face photo-card-front">
-              <div class="lb-mount-top">
-                <span id="lb-code" class="lb-code">▸ 05A</span>
-                <span class="lb-stock">YEARKEEP 400</span>
-              </div>
-              <div class="lb-photo-frame">
-                <img id="lb-photo-img" src="" alt="" />
-              </div>
-              <div class="lb-mount-bottom">
-                <span id="lb-caption" class="lb-caption"></span>
-                <button id="lb-flip-front-btn" class="lb-flip-cue" type="button">↻ 翻面看背面</button>
-              </div>
-            </div>
-            <!-- Back: Warm cotton photo paper with handwritten whisper note -->
-            <div class="photo-card-face photo-card-back">
-              <div class="lb-back-top">
-                <span id="lb-back-code" class="lb-back-stamp">05A · ARCHIVE</span>
-                <span id="lb-back-date" class="lb-back-date">2026</span>
-              </div>
-              <div class="lb-back-rule"></div>
-              <div class="lb-back-note-wrap">
-                <p id="lb-back-note" class="lb-back-note"></p>
-              </div>
-              <div class="lb-back-footer">
-                <span class="lb-back-sign">YEARKEEP DARKROOM ARCHIVE</span>
-                <button id="lb-flip-back-btn" class="lb-flip-cue lb-flip-cue-dark" type="button">↻ 翻回正面</button>
-              </div>
-            </div>
-          </div>
-          <button id="lb-close-btn" class="lb-close-btn" type="button" aria-label="收起照片">× 收起</button>
-        </div>
-      </div>
-
-      <!-- Editorial UI Layer (Left title block, Act 4 cake controls & wish cue, Halo hotspots, Replay) -->
-      <div id="ui-layer">
-        <div id="title-block" class="title-block">
-          <div id="title-hand" class="title-hand"></div>
-          <svg class="title-rule-svg" viewBox="0 0 380 8">
-            <path
-              id="title-rule-path"
-              d="M 2 4 Q 95 2.5, 190 4.5 T 378 3.5"
-              fill="none"
-              stroke="#9D8B74"
-              stroke-width="1.4"
-              stroke-dasharray="7 6"
-              stroke-dashoffset="380"
-              stroke-linecap="round"
-            />
-          </svg>
-          <div id="title-en" class="title-en"></div>
-          <div id="title-sub" class="title-sub"></div>
-        </div>
-
-        <!-- Act 4: Cake swap hand-drawn callout -->
-        <div id="cake-label">
-          <div id="cake-label-text">焦糖巴斯克</div>
-          <svg id="cake-label-arrow" viewBox="0 0 96 54">
-            <path
-              id="cake-label-arrow-path"
-              d="M 18 6 Q 60 12, 82 44 M 70 40 L 83 45 L 86 32"
-              fill="none"
-              stroke="#F5EFE4"
-              stroke-width="1.9"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-dasharray="160"
-              stroke-dashoffset="160"
-            />
-          </svg>
-        </div>
-
-        <!-- Act 4: Restrained warm-ivory handwritten cake-swap trigger -->
-        <button id="cake-swap-btn" type="button" aria-label="换款蛋糕">
-          <span class="swap-icon">↻</span>
-          <span class="swap-label">换款蛋糕</span>
-          <svg class="swap-underline" viewBox="0 0 164 12" aria-hidden="true">
-            <path
-              d="M 3 7 Q 45 3.5, 84 7.2 T 161 5.5"
-              fill="none"
-              stroke="#E9B46A"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              filter="url(#pencil-text)"
-            />
-          </svg>
-        </button>
-
-        <!-- Act 4: Wish blowout subtle floating hint near sparkler -->
-        <div id="wish-hint" class="wish-hint">
-          <span id="wish-hint-text">长按火焰 2 秒许愿 · 吹灭火花</span>
-        </div>
-
-        <!-- Act 5: Subtle Replay trigger in bottom-right -->
-        <button id="replay-btn" class="replay-btn" type="button" aria-label="重看一遍">
-          <span>↺ 重看一遍</span>
-          <svg class="replay-underline" viewBox="0 0 144 10" aria-hidden="true">
-            <path
-              d="M 2 6 Q 48 3, 96 6.5 T 142 5"
-              fill="none"
-              stroke="#E9B46A"
-              stroke-width="1.4"
-              stroke-linecap="round"
-            />
-          </svg>
-        </button>
-
-        <!-- Glowing Warm Halo Hotspot: Right edge -> triggers Heytea relay to next act! -->
-        <button id="hotspot-next" class="halo-hotspot" type="button" aria-label="进入下一幕">
-          <span class="halo-orb">
-            <span class="halo-pulse"></span>
-            <span class="halo-ring"></span>
-            <span class="halo-dot"></span>
-          </span>
-          <span id="hotspot-next-label" class="halo-label">小票 →</span>
-        </button>
-
-        <!-- Glowing Warm Halo Hotspot: Left edge -> triggers reverse relay to previous act! -->
-        <button id="hotspot-prev" class="halo-hotspot halo-hotspot-left" type="button" aria-label="回到上一幕">
-          <span class="halo-orb">
-            <span class="halo-pulse"></span>
-            <span class="halo-ring"></span>
-            <span class="halo-dot"></span>
-          </span>
-          <span id="hotspot-prev-label" class="halo-label">← 上一幕</span>
-        </button>
-      </div>
-
-      <!-- Global Corner Mini Vinyl Turntable (Low-profile, darkroom integrated, bottom-left) -->
-      <aside id="vinyl-widget" class="vinyl-widget" aria-label="迷你黑胶唱机">
-        <button id="vinyl-toggle-btn" class="vinyl-plinth" type="button" aria-label="播放或暂停音乐">
-          <div class="vinyl-disc-wrap">
-            <div id="vinyl-disc" class="vinyl-disc">
-              <div class="vinyl-grooves"></div>
-              <div class="vinyl-center-label">
-                <span id="vinyl-label-text">暖光</span>
-              </div>
-              <div class="vinyl-spindle"></div>
-            </div>
-            <div id="vinyl-tonearm" class="vinyl-tonearm">
-              <div class="tonearm-pivot"></div>
-              <div class="tonearm-rod"></div>
-              <div class="tonearm-head"></div>
-            </div>
-          </div>
-          <div class="vinyl-meta">
-            <div class="vinyl-title-row">
-              <span id="vinyl-status-dot" class="vinyl-status-dot"></span>
-              <span id="vinyl-track-title" class="vinyl-track-title">暖光</span>
-            </div>
-            <div id="vinyl-track-artist" class="vinyl-track-artist">DARKROOM RHODES · SIDE A</div>
-            <div id="vinyl-mode-note" class="vinyl-mode-note">点击唱机播放 · 暖光 R&B 电钢</div>
-          </div>
-        </button>
-        <div class="vinyl-actions">
-          <button id="vinyl-local-btn" class="vinyl-local-btn" type="button" title="选择本地 MP3/M4A 立即播放">换本地歌</button>
-          <input id="vinyl-file-input" type="file" accept="audio/*" hidden />
-        </div>
-        <!-- Sitting Heytea character swaying beside the vinyl player -->
-        <svg id="vinyl-buddy-svg" class="vinyl-buddy-svg" viewBox="-36 -56 80 96" width="66" height="78" aria-hidden="true">
-          <g id="vinyl-buddy-layer"></g>
-        </svg>
-      </aside>
-
-      <!-- Warm-gold click ripples overlay -->
-      <canvas id="cursor-canvas" width="1920" height="1080"></canvas>
-    </div>
-  </div>
-
-  <!-- Ultra-restrained corner demo toggle (hidden completely in ?render=1 mode) -->
-  <button id="corner-demo-btn" type="button" aria-label="自动导览五幕演示">▶ 演示</button>
-
-  <!-- Gentle dismissible desktop recommendation bar for narrow/portrait mobile viewports -->
-  <div id="desktop-tip-banner" class="desktop-tip-banner" role="status" aria-live="polite" aria-hidden="true">
-    <span class="desktop-tip-dot" aria-hidden="true"></span>
-    <span class="desktop-tip-text">建议用电脑浏览器打开，全屏互动体验更佳</span>
-    <button id="desktop-tip-close" class="desktop-tip-close" type="button" aria-label="关闭提示">×</button>
-  </div>
-
-  <!-- Zero-knowledge AES-256-GCM client decryptor (no plaintext photos, letters, or copyrighted audio on server) -->
-  <script>
-    window.YEARKEEP_DEFER_INIT = true;
-    window.YEARKEEP_PUBLIC_CAKES = [{"id":"cream","src":"./assets/props/cake-cream.png","label":"白奶油草莓","width":505,"ratio":0.744,"cy":650,"sparkDx":-28,"sparkDy":-108},{"id":"basque","src":"./assets/props/cake-basque.png","label":"焦糖巴斯克","width":520,"ratio":0.796,"cy":642,"sparkDx":-14,"sparkDy":-86},{"id":"berry","src":"./assets/props/cake-berry.png","label":"黑巧莓果","width":472,"ratio":0.909,"cy":636,"sparkDx":-18,"sparkDy":-102}];
-  </script>
-  <script defer src="./bundle.js"></script>
   <script>
     (function () {
       var unlocked = false;
@@ -498,7 +177,7 @@
       }
 
       function setLockUI(title, sub, foot, loading) {
-        var ov = document.getElementById('darkroom-lock-overlay');
+        var ov = document.getElementById('linen-lock-overlay');
         var tEl = document.getElementById('lock-title');
         var sEl = document.getElementById('lock-sub');
         var fEl = document.getElementById('lock-foot');
@@ -508,22 +187,45 @@
         if (ov) ov.classList.toggle('is-loading', Boolean(loading));
       }
 
+      function replaceTokens(str, assetMap) {
+        return str.replace(/__ASSET_TOKEN:([A-Za-z0-9./_-]+?)__/g, function (_, key) {
+          var url = assetMap[key];
+          if (!url) throw new Error('MISSING_BLOB_URL:' + key);
+          return url;
+        });
+      }
+
       async function tryUnlock() {
         if (unlocked) return;
         var keyStr = parseKeyFromHash();
         if (!keyStr) {
           window.__VAULT_STATE__ = 'locked';
-          setLockUI('这是一封私密跨年信', '请通过专属链接打开', '零知识本地解密 · 私人照片与信件仅在你手中显影', false);
+          setLockUI(
+            '这是一本私密手作纪念册',
+            '请通过专属链接打开',
+            '零知识本地解密 · 私人照片、声音与信件仅在你手中显影',
+            false
+          );
           return;
         }
         if (!window.crypto || !window.crypto.subtle) {
           window.__VAULT_STATE__ = 'unsupported';
-          setLockUI('请在安全链接中打开', '当前浏览器环境不支持本地解密（需 HTTPS）', '请直接点击原始 HTTPS 专属链接', false);
+          setLockUI(
+            '请在安全链接中打开',
+            '当前浏览器环境不支持本地解密（需 HTTPS）',
+            '请直接点击原始 HTTPS 专属链接',
+            false
+          );
           return;
         }
 
         window.__VAULT_STATE__ = 'decrypting';
-        setLockUI('暖光暗房显影中…', '正在本地解密专属胶卷与信件', '所有解密仅在你的浏览器内存完成', true);
+        setLockUI(
+          '烟粉亚麻手作纪念册启封中…',
+          '正在本地解密专属照片、手写字与留声机',
+          '所有解密仅在你的浏览器内存中完成',
+          true
+        );
 
         try {
           var keyBytes = base64UrlToBytes(keyStr);
@@ -540,38 +242,98 @@
           }
           var iv = new Uint8Array(buf, 0, 12);
           var cipherAndTag = new Uint8Array(buf, 12);
-          var cryptoKey = await window.crypto.subtle.importKey('raw', keyBytes, { name: 'AES-GCM' }, false, ['decrypt']);
-          var plainBuf = await window.crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, cryptoKey, cipherAndTag);
-          var secret = JSON.parse(new TextDecoder().decode(plainBuf));
+          var cryptoKey = await window.crypto.subtle.importKey(
+            'raw',
+            keyBytes,
+            { name: 'AES-GCM' },
+            false,
+            ['decrypt']
+          );
+          var plainBuf = await window.crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv: iv },
+            cryptoKey,
+            cipherAndTag
+          );
 
-          window.YEARKEEP_CONFIG = Object.assign({}, secret, {
-            cakes: window.YEARKEEP_PUBLIC_CAKES,
-            music: Object.assign({}, secret.music || {}, {
-              customAudioSrc: '',
-              autoLoadCustomAudio: false,
-            }),
-          });
+          // Unpack binary vault container: [4B uint32BE headerLen][UTF-8 JSON header][raw asset bytes]
+          var view = new DataView(plainBuf);
+          var headerLen = view.getUint32(0, false);
+          var headerBytes = new Uint8Array(plainBuf, 4, headerLen);
+          var header = JSON.parse(new TextDecoder().decode(headerBytes));
+          var dataBase = 4 + headerLen;
 
-          if (typeof window.__BOOT_YEARKEEP_STAGE__ !== 'function') {
-            throw new Error('BOOT_HOOK_MISSING');
+          var assetMap = Object.create(null);
+          for (var i = 0; i < header.blobs.length; i++) {
+            var item = header.blobs[i];
+            var slice = new Uint8Array(plainBuf, dataBase + item.offset, item.length);
+            var blob = new Blob([slice], { type: item.mime });
+            assetMap[item.key] = URL.createObjectURL(blob);
           }
+
+          window.__PACKED_ASSETS__ = assetMap;
+
+          // Resolve CSS & memories
+          var resolvedCss = replaceTokens(header.cssTemplate, assetMap);
+          var resolvedMemories = JSON.parse(replaceTokens(JSON.stringify(header.memories), assetMap));
+          window.memories = resolvedMemories;
+
+          if (header.title) document.title = header.title;
+
+          // Inject V2.1 stylesheet
+          var styleEl = document.createElement('style');
+          styleEl.id = 'app-style';
+          styleEl.textContent = resolvedCss;
+          document.head.appendChild(styleEl);
+
+          // Mount V2.1 body markup directly into document.body (identical DOM structure)
+          document.body.insertAdjacentHTML('afterbegin', header.bodyHtml);
+          var hydrateEls = document.querySelectorAll('[data-asset]');
+          for (var j = 0; j < hydrateEls.length; j++) {
+            var el = hydrateEls[j];
+            var aKey = el.getAttribute('data-asset');
+            if (assetMap[aKey]) el.src = assetMap[aKey];
+            el.removeAttribute('data-asset');
+          }
+
+          // Boot V2.1 app.js in global scope
+          var appScript = document.createElement('script');
+          appScript.textContent = header.appJs;
+          document.body.appendChild(appScript);
+
+          // Wait for fonts & cover images to decode before revealing
+          try {
+            await document.fonts.ready;
+            var coverImgs = Array.prototype.slice.call(document.querySelectorAll('#cover img, #book > img'));
+            await Promise.all(
+              coverImgs.map(function (im) {
+                return im.decode ? im.decode().catch(function () {}) : Promise.resolve();
+              })
+            );
+          } catch (_) {}
+
           unlocked = true;
           document.body.classList.remove('vault-locked');
-          await window.__BOOT_YEARKEEP_STAGE__();
           window.__VAULT_STATE__ = 'unlocked';
 
-          var ov = document.getElementById('darkroom-lock-overlay');
+          var ov = document.getElementById('linen-lock-overlay');
           if (ov) {
             ov.classList.add('is-hidden');
             window.setTimeout(function () {
-              ov.style.display = 'none';
-            }, 560);
+              ov.remove();
+              var lockStyle = document.getElementById('linen-lock-style');
+              if (lockStyle) lockStyle.remove();
+            }, 480);
           }
         } catch (err) {
           unlocked = false;
           document.body.classList.add('vault-locked');
           window.__VAULT_STATE__ = 'invalid';
-          setLockUI('这是一封私密跨年信', '专属链接密钥不完整或无效，请重新核对完整链接', '零知识本地解密 · 私人照片与信件仅在你手中显影', false);
+          setLockUI(
+            '这是一本私密手作纪念册',
+            '专属链接密钥不完整或无效，请重新核对完整链接',
+            '零知识本地解密 · 私人照片、声音与信件仅在你手中显影',
+            false
+          );
         }
       }
 
