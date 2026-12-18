@@ -243,37 +243,66 @@
         if (txt && label) txt.textContent = label;
       }
 
+      var VAULT_CHUNKS = [{"file":"./vault.0.bin","size":4167918},{"file":"./vault.1.bin","size":4167917}];
+
       async function fetchVaultWithProgress() {
-        var resp = await fetch('./vault.bin', { cache: 'default' });
-        if (!resp.ok) {
-          throw new Error('VAULT_FETCH_' + resp.status);
-        }
-        var total = Number(resp.headers.get('content-length') || 0);
-        if (!resp.body || !resp.body.getReader) {
-          setProgress(52, '正在为您拆封纪念册…');
-          return await resp.arrayBuffer();
-        }
-        var reader = resp.body.getReader();
-        var chunks = [];
-        var loaded = 0;
-        while (true) {
-          var part = await reader.read();
-          if (part.done) break;
-          chunks.push(part.value);
-          loaded += part.value.byteLength;
-          if (total > 0) {
-            var pct = Math.min(82, 12 + (loaded / total) * 70);
-            setProgress(pct, '正在为您拆封纪念册… ' + Math.min(99, Math.round((loaded / total) * 100)) + '%');
+        var totalBytes = 0;
+        for (var k = 0; k < VAULT_CHUNKS.length; k++) totalBytes += VAULT_CHUNKS[k].size || 0;
+        var loadedPerChunk = new Array(VAULT_CHUNKS.length).fill(0);
+
+        function updateCombinedProgress() {
+          var loaded = 0;
+          for (var j = 0; j < loadedPerChunk.length; j++) loaded += loadedPerChunk[j];
+          if (totalBytes > 0) {
+            var frac = Math.min(1, loaded / totalBytes);
+            var pct = Math.min(82, 12 + frac * 70);
+            setProgress(pct, '正在为您拆封纪念册… ' + Math.min(99, Math.round(frac * 100)) + '%');
           } else {
             var mb = (loaded / (1024 * 1024)).toFixed(1);
             setProgress(Math.min(80, 16 + loaded / 140000), '正在为您拆封纪念册… ' + mb + ' MB');
           }
         }
-        var out = new Uint8Array(loaded);
-        var pos = 0;
-        for (var c = 0; c < chunks.length; c++) {
-          out.set(chunks[c], pos);
-          pos += chunks[c].byteLength;
+
+        var parts = await Promise.all(
+          VAULT_CHUNKS.map(async function (item, idx) {
+            var resp = await fetch(item.file, { cache: 'default' });
+            if (!resp.ok) {
+              throw new Error('VAULT_FETCH_' + idx + '_' + resp.status);
+            }
+            if (!resp.body || !resp.body.getReader) {
+              var ab = await resp.arrayBuffer();
+              loadedPerChunk[idx] = ab.byteLength;
+              updateCombinedProgress();
+              return new Uint8Array(ab);
+            }
+            var reader = resp.body.getReader();
+            var segs = [];
+            var segBytes = 0;
+            while (true) {
+              var step = await reader.read();
+              if (step.done) break;
+              segs.push(step.value);
+              segBytes += step.value.byteLength;
+              loadedPerChunk[idx] = segBytes;
+              updateCombinedProgress();
+            }
+            var joined = new Uint8Array(segBytes);
+            var pos = 0;
+            for (var s = 0; s < segs.length; s++) {
+              joined.set(segs[s], pos);
+              pos += segs[s].byteLength;
+            }
+            return joined;
+          })
+        );
+
+        var totalActual = 0;
+        for (var i = 0; i < parts.length; i++) totalActual += parts[i].byteLength;
+        var out = new Uint8Array(totalActual);
+        var offset = 0;
+        for (var m = 0; m < parts.length; m++) {
+          out.set(parts[m], offset);
+          offset += parts[m].byteLength;
         }
         return out.buffer;
       }
